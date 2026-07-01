@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIDEREMOS · Mis herramientas de liderazgo</title>
+<style>
+  :root {
+    --azul: #1F3864;
+    --azul-medio: #2E5FA3;
+    --azul-claro: #D6E4F0;
+    --verde: #2E7D32;
+    --verde-claro: #E8F5E9;
+    --amarillo: #F9A825;
+    --amarillo-claro: #FFF8E1;
+    --naranja: #E65100;
+    --naranja-claro: #FFF3E0;
+    --gris: #F5F5F5;
+    --gris-medio: #9E9E9E;
+    --texto: #212121;
+    --borde: #E0E0E0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #F0F4F8;
+    color: var(--texto);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--azul);
+    color: white;
+    padding: 20px 16px 16px;
+    text-align: center;
+  }
+  header .programa { font-size: 11px; letter-spacing: 2px; opacity: 0.7; margin-bottom: 4px; text-transform: uppercase; }
+  header h1 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+  header p { font-size: 13px; opacity: 0.8; margin-top: 6px; }
+
+  nav {
+    background: white;
+    border-bottom: 1px solid var(--borde);
+    padding: 0 8px;
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+  }
+  nav::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    flex-shrink: 0;
+    padding: 14px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gris-medio);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .nav-btn.active { color: var(--azul); border-bottom-color: var(--azul); }
+  .nav-btn:hover { color: var(--azul-medio); }
+
+  .screen { display: none; padding: 16px; max-width: 600px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--azul);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon { font-size: 20px; }
+
+  .card-desc { font-size: 13px; color: #555; line-height: 1.5; margin-bottom: 16px; }
+
+  label { font-size: 13px; font-weight: 600; color: #444; display: block; margin-bottom: 6px; margin-top: 14px; }
+  label:first-of-type { margin-top: 0; }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    border: 1.5px solid var(--borde);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--texto);
+    resize: vertical;
+    transition: border-color 0.2s;
+    background: white;
+  }
+  textarea { min-height: 80px; }
+  textarea:focus, input[type="text"]:focus { outline: none; border-color: var(--azul-medio); }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--azul); color: white; }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary { background: var(--gris); color: var(--azul); border: 1.5px solid var(--borde); }
+  .btn-verde { background: var(--verde); color: white; }
+  .btn-sm {
+    display: inline-block;
+    width: auto;
+    padding: 8px 16px;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .result-box {
+    background: var(--azul-claro);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+    border-left: 4px solid var(--azul-medio);
+  }
+  .result-box h3 { font-size: 15px; color: var(--azul); margin-bottom: 8px; }
+  .result-box p { font-size: 13px; line-height: 1.6; color: #333; }
+
+  .option-group { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .option-btn {
+    padding: 12px 14px;
+    border: 1.5px solid var(--borde);
+    border-radius: 10px;
+    background: white;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--texto);
+  }
+  .option-btn.selected { border-color: var(--azul-medio); background: var(--azul-claro); font-weight: 600; }
+  .option-btn:hover { border-color: var(--azul-medio); }
+
+  /* Respiración */
+  .breath-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+  }
+  .breath-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: var(--azul-claro);
+    border: 4px solid var(--azul-medio);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--azul);
+    text-align: center;
+    transition: transform 4s ease-in-out, background 0.5s;
+    margin-bottom: 20px;
+  }
+  .breath-circle.expand { transform: scale(1.35); background: #B3D4F0; }
+  .breath-circle.hold { transform: scale(1.35); background: #90C4E8; }
+  .breath-circle.contract { transform: scale(1); background: var(--azul-claro); }
+
+  .breath-counter {
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--azul);
+    margin-bottom: 6px;
+  }
+  .breath-label { font-size: 13px; color: var(--gris-medio); margin-bottom: 24px; }
+  .breath-progress {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .breath-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--borde);
+    transition: background 0.3s;
+  }
+  .breath-dot.done { background: var(--azul); }
+  .breath-dot.active { background: var(--azul-medio); }
+
+  /* Diario */
+  .entry-card {
+    background: var(--gris);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-left: 4px solid var(--azul-medio);
+  }
+  .entry-date { font-size: 11px; color: var(--gris-medio); margin-bottom: 6px; }
+  .entry-situation { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .entry-detail { font-size: 12px; color: #555; line-height: 1.5; }
+  .entry-delete {
+    float: right;
+    background: none;
+    border: none;
+    color: var(--gris-medio);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0 4px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--gris-medio);
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; line-height: 1.5; }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 4px;
+    margin-top: 4px;
+  }
+  .tag-corporal { background: #E8F5E9; color: #2E7D32; }
+  .tag-cognitivo { background: #FFF8E1; color: #F9A825; }
+  .tag-relacional { background: #FCE4EC; color: #C62828; }
+
+  .estilo-card {
+    border: 2px solid var(--borde);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .estilo-card.selected { border-color: var(--azul-medio); background: var(--azul-claro); }
+  .estilo-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .estilo-card p { font-size: 12px; color: #555; line-height: 1.5; }
+
+  .lealtad-col {
+    border: 1.5px solid var(--borde);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .lealtad-col h4 { font-size: 13px; font-weight: 700; color: var(--azul); margin-bottom: 4px; }
+  .lealtad-col p { font-size: 11px; color: var(--gris-medio); margin-bottom: 10px; }
+
+  .section-hint {
+    background: var(--amarillo-claro);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #5D4037;
+    margin-bottom: 14px;
+    line-height: 1.5;
+    border-left: 3px solid var(--amarillo);
+  }
+
+  .save-toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--verde);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: transform 0.3s;
+    z-index: 200;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .save-toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="programa">LIDEREMOS · UNAB · Cohorte 04-2026</div>
+  <h1>Mis herramientas de liderazgo</h1>
+  <p>Gestión de emociones · Resiliencia · Empatía</p>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="showScreen('estilo')">🧭 Mi estilo</button>
+  <button class="nav-btn" onclick="showScreen('respiracion')">🌬 Regulación</button>
+  <button class="nav-btn" onclick="showScreen('diario')">📓 Diario</button>
+  <button class="nav-btn" onclick="showScreen('protocolo')">🛡 Protocolo</button>
+  <button class="nav-btn" onclick="showScreen('lealtades')">⚖️ Lealtades</button>
+</nav>
+
+<!-- PANTALLA 1: MI ESTILO -->
+<div id="screen-estilo" class="screen active">
+  <div class="card">
+    <div class="card-title"><span class="icon">🧭</span> ¿Cómo proceso mis emociones?</div>
+    <div class="card-desc">Responde estas tres preguntas para identificar tu estilo dominante. No hay respuestas correctas — es solo información sobre tu punto de entrada natural.</div>
+
+    <div id="q1">
+      <label>1. Cuando estoy en una situación tensa, lo primero que noto es...</label>
+      <div class="option-group">
+        <button class="option-btn" onclick="selectOption('q1', 'corporal', this)">🫀 Algo en mi cuerpo: tensión, nudo en el estómago, aceleración, cansancio súbito</button>
+        <button class="option-btn" onclick="selectOption('q1', 'cognitivo', this)">🧠 Un análisis: empiezo a pensar qué pasó, por qué, qué debería hacer</button>
+        <button class="option-btn" onclick="selectOption('q1', 'relacional', this)">💬 Necesito contárselo a alguien para entender qué me está pasando</button>
+      </div>
+    </div>
+
+    <div id="q2" style="margin-top: 16px;">
+      <label>2. Cuando tengo que tomar una decisión difícil, me resulta más útil...</label>
+      <div class="option-group">
+        <button class="option-btn" onclick="selectOption('q2', 'corporal', this)">🫀 Darme un espacio físico: caminar, respirar, moverme antes de decidir</button>
+        <button class="option-btn" onclick="selectOption('q2', 'cognitivo', this)">🧠 Escribirlo, hacer una lista de pros y contras, ordenar mis pensamientos</button>
+        <button class="option-btn" onclick="selectOption('q2', 'relacional', this)">💬 Hablar con alguien de confianza — aunque no me dé soluciones, necesito el intercambio</button>
+      </div>
+    </div>
+
+    <div id="q3" style="margin-top: 16px;">
+      <label>3. Sé que ya procesé una emoción cuando...</label>
+      <div class="option-group">
+        <button class="option-btn" onclick="selectOption('q3', 'corporal', this)">🫀 Mi cuerpo se relaja: la tensión baja, puedo respirar más profundo</button>
+        <button class="option-btn" onclick="selectOption('q3', 'cognitivo', this)">🧠 Tengo claridad: entiendo qué pasó y sé lo que quiero hacer</button>
+        <button class="option-btn" onclick="selectOption('q3', 'relacional', this)">💬 Me siento escuchado/a: alguien más lo sabe y lo comprendió</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="calcularEstilo()">Ver mi resultado</button>
+  </div>
+
+  <div id="resultado-estilo" style="display:none;"></div>
+</div>
+
+<!-- PANTALLA 2: RESPIRACIÓN -->
+<div id="screen-respiracion" class="screen">
+  <div class="card">
+    <div class="card-title"><span class="icon">🌬</span> Tres respiraciones antes de responder</div>
+    <div class="card-desc">Tres respiraciones lentas y conscientes antes de responder. Se puede hacer en cualquier reunión, conversación difícil o momento de presión sin que nadie lo note. Cada ciclo dura 8 segundos.</div>
+
+    <div class="breath-container">
+      <div class="breath-circle" id="breathCircle">Listo</div>
+      <div class="breath-counter" id="breathCounter" style="display:none">0</div>
+      <div class="breath-label" id="breathLabel">Presiona iniciar</div>
+      <div class="breath-progress" id="breathProgress">
+        <div class="breath-dot" id="dot1"></div>
+        <div class="breath-dot" id="dot2"></div>
+        <div class="breath-dot" id="dot3"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="breathBtn" onclick="startBreathing()">Iniciar</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💡</span> ¿Por qué funciona?</div>
+    <div class="card-desc">Cuando estamos bajo presión, el sistema límbico (la parte más reactiva del cerebro) puede "secuestrar" nuestra respuesta antes de que la corteza prefrontal — la que piensa, analiza y elige — pueda intervenir. Las tres respiraciones lentas le dan al cerebro entre 10 y 15 segundos para que esa parte racional vuelva a estar en línea. No es meditación — es biología.</div>
+  </div>
+
+  <div class="card" style="background: var(--azul-claro); border-left: 4px solid var(--azul-medio);">
+    <div class="card-title" style="color: var(--azul);">Para recordar</div>
+    <p style="font-size: 13px; line-height: 1.6; color: #333;">Inhala contando hasta cuatro · Exhala contando hasta cuatro · Repite tres veces · <strong>Después respondo.</strong></p>
+  </div>
+</div>
+
+<!-- PANTALLA 3: DIARIO DE SEÑALES -->
+<div id="screen-diario" class="screen">
+  <div class="card">
+    <div class="card-title"><span class="icon">📓</span> Diario de señales</div>
+    <div class="card-desc">Registra situaciones de tensión de tu semana. No más de 3 minutos por entrada. El objetivo no es analizarlo todo — es entrenar la observación de tu propio patrón.</div>
+
+    <div class="section-hint">💡 Una entrada a la semana es suficiente para empezar a ver tu patrón con más claridad.</div>
+
+    <label>¿Qué pasó? (una o dos frases)</label>
+    <textarea id="d-situacion" placeholder="Ej: Tuve una reunión con mi equipo donde alguien cuestionó mi decisión frente a todos..."></textarea>
+
+    <label>¿Qué señal tuve primero?</label>
+    <div class="option-group" style="flex-direction: row; flex-wrap: wrap;">
+      <button class="option-btn btn-sm" style="flex:none;" onclick="selectDiarioTipo('corporal', this)">🫀 Corporal</button>
+      <button class="option-btn btn-sm" style="flex:none;" onclick="selectDiarioTipo('cognitivo', this)">🧠 Cognitiva</button>
+      <button class="option-btn btn-sm" style="flex:none;" onclick="selectDiarioTipo('relacional', this)">💬 Relacional</button>
+    </div>
+
+    <label>¿Qué patrón activé? (qué hice)</label>
+    <textarea id="d-patron" rows="2" placeholder="Ej: Me defendí, prometí más de lo que podía, me callé, lo controlé todo..."></textarea>
+
+    <label>¿Qué elegí hacer? (o qué me habría gustado hacer distinto)</label>
+    <textarea id="d-eleccion" rows="2" placeholder="Ej: Hice las tres respiraciones antes de responder y pude escuchar sin defenderme..."></textarea>
+
+    <button class="btn btn-verde" onclick="guardarEntrada()">Guardar entrada</button>
+  </div>
+
+  <div id="entradas-container">
+    <h3 style="font-size: 14px; font-weight: 700; color: var(--azul); margin-bottom: 12px; margin-top: 4px;">Mis registros</h3>
+    <div id="lista-entradas"></div>
+  </div>
+</div>
+
+<!-- PANTALLA 4: PROTOCOLO PERSONAL -->
+<div id="screen-protocolo" class="screen">
+  <div class="card">
+    <div class="card-title"><span class="icon">🛡</span> Mi protocolo bajo presión</div>
+    <div class="card-desc">Este es tu mapa personal. No hay respuestas correctas — hay respuestas honestas. Guárdalo y vuelve a él antes de conversaciones difíciles.</div>
+  </div>
+
+  <div class="card">
+    <label>Mi señal temprana de desregulación es...</label>
+    <textarea id="p1" placeholder="¿Qué sientes en el cuerpo, piensas o necesitas cuando la presión sube?"></textarea>
+
+    <label>Mi patrón automático bajo presión es...</label>
+    <textarea id="p2" placeholder="Ej: Me defiendo, me callo, prometo de más, controlo, evito..."></textarea>
+
+    <label>Lo que ese patrón intenta proteger es...</label>
+    <textarea id="p3" placeholder="Ej: Mi autoridad, mi imagen, una relación, mi tranquilidad..."></textarea>
+
+    <label>El costo de ese patrón es...</label>
+    <textarea id="p4" placeholder="¿Qué se pierde, qué se daña, qué queda pendiente?"></textarea>
+  </div>
+
+  <div class="card">
+    <label>La lealtad que necesito revisar con más frecuencia es...</label>
+    <textarea id="p5" placeholder="¿A quién o qué le debes lealtad que a veces pesa más de lo que debería?"></textarea>
+
+    <label>El agua que estoy cargando que no me toca es...</label>
+    <textarea id="p6" placeholder="¿Frustraciones, expectativas o problemas de otros que asumiste como propios?"></textarea>
+
+    <label>Para subir al balcón, necesito...</label>
+    <textarea id="p7" placeholder="¿Qué te ayuda a tomar perspectiva cuando estás en medio de la acción?"></textarea>
+
+    <label>Una frase que puedo usar antes de reaccionar es...</label>
+    <textarea id="p8" placeholder="Ej: 'Dame un momento para pensar', 'Entiendo tu preocupación...'"></textarea>
+  </div>
+
+  <div class="card">
+    <label>Una conversación difícil que debo tener es...</label>
+    <textarea id="p9" placeholder="¿Con quién? ¿Sobre qué?"></textarea>
+
+    <label>Una práctica de regulación que voy a usar es...</label>
+    <textarea id="p10" placeholder="Ej: Las tres respiraciones antes de responder en reuniones..."></textarea>
+
+    <label>En los próximos 15 días me comprometo a...</label>
+    <textarea id="p11" placeholder="Algo específico, pequeño y concreto que puedas hacer esta semana..."></textarea>
+
+    <button class="btn btn-primary" onclick="guardarProtocolo()">Guardar mi protocolo</button>
+    <p id="protocolo-guardado" style="text-align:center; font-size:12px; color: var(--verde); margin-top: 8px; display:none;">✓ Guardado en este dispositivo</p>
+  </div>
+</div>
+
+<!-- PANTALLA 5: LEALTADES -->
+<div id="screen-lealtades" class="screen">
+  <div class="card">
+    <div class="card-title"><span class="icon">⚖️</span> Mis lealtades en tensión</div>
+    <div class="card-desc">Úsalo cuando enfrentes una decisión difícil. Mucha de la presión emocional que sentimos al liderar viene de que cualquier decisión deja a alguien insatisfecho — no porque nos falte información, sino porque tenemos lealtades en conflicto.</div>
+  </div>
+
+  <div class="card">
+    <label>La decisión o dilema que tengo ahora es...</label>
+    <textarea id="l-decision" placeholder="Descríbela en dos o tres frases..."></textarea>
+
+    <div class="lealtad-col" style="margin-top: 14px;">
+      <h4>🏢 Lealtad institucional / profesional</h4>
+      <p>¿Con quién tengo compromisos laborales o profesionales en esta situación?</p>
+      <textarea id="l1" rows="2" placeholder="Ej: Mi equipo, mi jefe, los socios, los clientes, la junta..."></textarea>
+    </div>
+
+    <div class="lealtad-col">
+      <h4>🌱 Lealtad a la comunidad / causa</h4>
+      <p>¿A quién quiero servir o impactar con mi trabajo en esta situación?</p>
+      <textarea id="l2" rows="2" placeholder="Ej: Las personas que dependen del proyecto, el territorio, la causa..."></textarea>
+    </div>
+
+    <div class="lealtad-col">
+      <h4>🏠 Lealtad a historia personal / valores</h4>
+      <p>¿Qué llevo de mi historia y mis valores que está en juego aquí?</p>
+      <textarea id="l3" rows="2" placeholder="Ej: Una promesa que me hice, un valor que se siente amenazado, un miedo viejo..."></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="font-size: 14px;">Preguntas para reflexionar</div>
+    <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 8px;">
+      <div>
+        <label>¿Qué lealtad pesa más en esta decisión?</label>
+        <textarea id="lr1" rows="2" placeholder=""></textarea>
+      </div>
+      <div>
+        <label>¿A quién temo decepcionar?</label>
+        <textarea id="lr2" rows="2" placeholder=""></textarea>
+      </div>
+      <div>
+        <label>¿Hay agua que estoy cargando que no me toca?</label>
+        <textarea id="lr3" rows="2" placeholder="Frustraciones, expectativas o problemas de otros que asumiste como propios en esta situación..."></textarea>
+      </div>
+      <div>
+        <label>¿Qué decidiría si reconociera todas las lealtades sin dejar que una sola domine?</label>
+        <textarea id="lr4" rows="2" placeholder=""></textarea>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="guardarLealtades()">Guardar reflexión</button>
+    <p id="lealtades-guardadas" style="text-align:center; font-size:12px; color: var(--verde); margin-top: 8px; display:none;">✓ Guardado en este dispositivo</p>
+  </div>
+</div>
+
+<div class="save-toast" id="toast">✓ Guardado</div>
+
+<script>
+// ---- NAVEGACIÓN ----
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ---- ESTILO DE PROCESAMIENTO ----
+const respuestas = { q1: null, q2: null, q3: null };
+
+function selectOption(q, valor, el) {
+  document.querySelectorAll('#' + q + ' .option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  respuestas[q] = valor;
+}
+
+const estilosData = {
+  corporal: {
+    nombre: "Procesador/a corporal",
+    emoji: "🫀",
+    desc: "Tus emociones llegan primero como sensaciones físicas: tensión, nudo en el estómago, aceleración, cansancio súbito. Tu cuerpo sabe antes que tu mente. Esto es un recurso enorme — aprende a leerlo como datos, no como molestia.",
+    fortaleza: "Tienes acceso directo a información emocional muy precisa. Cuando logras nombrar lo que sientes en el cuerpo, tienes una ventaja diagnóstica que muchos no tienen.",
+    practica: "Las tres respiraciones son tu herramienta más poderosa. También: caminar antes de una conversación difícil, escanear tu cuerpo brevemente antes de una reunión importante.",
+    ejercicio: "Antes de cada situación tensa, pregúntate: ¿Qué está haciendo mi cuerpo ahora mismo? Nómbralo con una palabra.",
+    color: "#E8F5E9",
+    border: "#2E7D32"
+  },
+  cognitivo: {
+    nombre: "Procesador/a cognitivo/a",
+    emoji: "🧠",
+    desc: "Piensas antes de sentir. Analizas, buscas explicaciones, ordenas. Esto te da mucha claridad — y también puede convertirse en una forma de evitar sentir, quedarte en el análisis infinito, o confundir entender la emoción con haberla procesado.",
+    fortaleza: "Puedes diagnosticar situaciones complejas con rapidez. Cuando logras conectar el análisis con lo que sentiste, tu lectura del sistema se vuelve más completa y más precisa.",
+    practica: "Para ti, las matrices y el journaling funcionan mejor que las prácticas corporales como punto de entrada. Empieza por 'qué hice' y trabaja hacia atrás hasta llegar a 'qué sentí'.",
+    ejercicio: "Después de una situación de tensión, añade una columna a tu análisis: ¿qué emoción había detrás de mi reacción? Deja que la respuesta sea incómoda.",
+    color: "#FFF8E1",
+    border: "#F9A825"
+  },
+  relacional: {
+    nombre: "Procesador/a relacional",
+    emoji: "💬",
+    desc: "Procesas en contacto con otros. Solo entiendes lo que sientes cuando lo verbalizas, cuando ves la reacción del otro, cuando hay un espejo. Los ejercicios de reflexión individual te pueden resultar áridos — no porque no tengas material, sino porque tu acceso a él es a través del intercambio.",
+    fortaleza: "Tienes una capacidad natural para la empatía y para leer el ambiente de una sala. Cuando usas esa habilidad con intención, te conviertes en un facilitador natural de conversaciones difíciles.",
+    practica: "En los momentos de trabajo individual, escribe como si le estuvieras contando la situación a alguien. Usa la voz narrativa. Busca un 'compañero de reflexión' con quien hacer check-ins regulares.",
+    ejercicio: "Después de una situación tensa, llama o escríbele a alguien de confianza — no para que te dé soluciones, sino para que te escuche mientras lo describes en voz alta. Escucha lo que dices.",
+    color: "#FCE4EC",
+    border: "#C62828"
+  }
+};
+
+function calcularEstilo() {
+  if (!respuestas.q1 || !respuestas.q2 || !respuestas.q3) {
+    alert('Por favor responde las tres preguntas primero.');
+    return;
+  }
+  const conteo = { corporal: 0, cognitivo: 0, relacional: 0 };
+  Object.values(respuestas).forEach(v => conteo[v]++);
+  const dominante = Object.entries(conteo).sort((a, b) => b[1] - a[1])[0][0];
+  const e = estilosData[dominante];
+
+  const html = `
+    <div class="card" style="border-left: 4px solid ${e.border}; background: ${e.color};">
+      <div class="card-title">${e.emoji} Tu estilo dominante: ${e.nombre}</div>
+      <p style="font-size: 13px; line-height: 1.6; margin-bottom: 12px;">${e.desc}</p>
+      <div style="margin-bottom: 10px;"><strong style="font-size: 12px; color: #333;">Tu fortaleza:</strong><br><span style="font-size: 13px;">${e.fortaleza}</span></div>
+      <div style="margin-bottom: 10px;"><strong style="font-size: 12px; color: #333;">Tu práctica principal:</strong><br><span style="font-size: 13px;">${e.practica}</span></div>
+      <div style="background: white; border-radius: 8px; padding: 12px; margin-top: 8px;">
+        <strong style="font-size: 12px; color: var(--azul);">Ejercicio para esta semana:</strong>
+        <p style="font-size: 13px; margin-top: 4px;">${e.ejercicio}</p>
+      </div>
+    </div>
+    <div class="card" style="font-size: 12px; color: #555; line-height: 1.6;">
+      <strong>Recuerda:</strong> Los estilos no son categorías fijas. Puedes tener rasgos de los tres. Y bajo presión alta, tu estilo puede cambiar — algunos procesadores cognitivos se vuelven más somáticos cuando la presión es muy intensa. Lo importante es conocer tu punto de entrada habitual para saber por dónde empezar a regularte.
+    </div>
+  `;
+  const container = document.getElementById('resultado-estilo');
+  container.innerHTML = html;
+  container.style.display = 'block';
+  container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Guardar en localStorage
+  try { localStorage.setItem('lideremos_estilo', dominante); } catch(e) {}
+}
+
+// ---- RESPIRACIÓN ----
+let breathRunning = false;
+let breathTimeout = null;
+
+function startBreathing() {
+  if (breathRunning) {
+    stopBreathing();
+    return;
+  }
+  breathRunning = true;
+  document.getElementById('breathBtn').textContent = 'Detener';
+  document.getElementById('breathCounter').style.display = 'block';
+  runBreathCycle(1);
+}
+
+function stopBreathing() {
+  breathRunning = false;
+  clearTimeout(breathTimeout);
+  const circle = document.getElementById('breathCircle');
+  circle.className = 'breath-circle';
+  circle.textContent = 'Listo';
+  document.getElementById('breathCounter').style.display = 'none';
+  document.getElementById('breathLabel').textContent = 'Presiona iniciar';
+  document.getElementById('breathBtn').textContent = 'Iniciar';
+  ['dot1','dot2','dot3'].forEach(id => {
+    const d = document.getElementById(id);
+    d.className = 'breath-dot';
+  });
+}
+
+function runBreathCycle(num) {
+  if (!breathRunning || num > 3) {
+    if (breathRunning) {
+      const circle = document.getElementById('breathCircle');
+      circle.className = 'breath-circle';
+      circle.textContent = '✓ Listo';
+      document.getElementById('breathLabel').textContent = 'Completado — ya puedes responder';
+      document.getElementById('breathCounter').style.display = 'none';
+      document.getElementById('breathBtn').textContent = 'Iniciar de nuevo';
+      breathRunning = false;
+    }
+    return;
+  }
+
+  const circle = document.getElementById('breathCircle');
+  const counter = document.getElementById('breathCounter');
+  const label = document.getElementById('breathLabel');
+  const dot = document.getElementById('dot' + num);
+
+  dot.className = 'breath-dot active';
+
+  // Inhala
+  circle.className = 'breath-circle expand';
+  circle.textContent = 'Inhala';
+  label.textContent = `Respiración ${num} de 3`;
+  let count = 4;
+  counter.textContent = count;
+
+  const inhaleInterval = setInterval(() => {
+    count--;
+    counter.textContent = count;
+    if (count <= 0) {
+      clearInterval(inhaleInterval);
+      // Exhala
+      breathTimeout = setTimeout(() => {
+        if (!breathRunning) return;
+        circle.className = 'breath-circle contract';
+        circle.textContent = 'Exhala';
+        let count2 = 4;
+        counter.textContent = count2;
+        const exhaleInterval = setInterval(() => {
+          count2--;
+          counter.textContent = count2;
+          if (count2 <= 0) {
+            clearInterval(exhaleInterval);
+            dot.className = 'breath-dot done';
+            breathTimeout = setTimeout(() => runBreathCycle(num + 1), 500);
+          }
+        }, 1000);
+      }, 200);
+    }
+  }, 1000);
+}
+
+// ---- DIARIO ----
+let diarioTipo = null;
+
+function selectDiarioTipo(tipo, el) {
+  document.querySelectorAll('#screen-diario .option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  diarioTipo = tipo;
+}
+
+function guardarEntrada() {
+  const situacion = document.getElementById('d-situacion').value.trim();
+  const patron = document.getElementById('d-patron').value.trim();
+  const eleccion = document.getElementById('d-eleccion').value.trim();
+
+  if (!situacion) { alert('Describe brevemente qué pasó.'); return; }
+
+  let entradas = [];
+  try { entradas = JSON.parse(localStorage.getItem('lideremos_diario') || '[]'); } catch(e) {}
+
+  const nueva = {
+    id: Date.now(),
+    fecha: new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }),
+    situacion, tipo: diarioTipo, patron, eleccion
+  };
+  entradas.unshift(nueva);
+  if (entradas.length > 20) entradas = entradas.slice(0, 20);
+
+  try { localStorage.setItem('lideremos_diario', JSON.stringify(entradas)); } catch(e) {}
+
+  document.getElementById('d-situacion').value = '';
+  document.getElementById('d-patron').value = '';
+  document.getElementById('d-eleccion').value = '';
+  diarioTipo = null;
+  document.querySelectorAll('#screen-diario .option-btn').forEach(b => b.classList.remove('selected'));
+
+  mostrarEntradas();
+  showToast();
+}
+
+function eliminarEntrada(id) {
+  let entradas = [];
+  try { entradas = JSON.parse(localStorage.getItem('lideremos_diario') || '[]'); } catch(e) {}
+  entradas = entradas.filter(e => e.id !== id);
+  try { localStorage.setItem('lideremos_diario', JSON.stringify(entradas)); } catch(e) {}
+  mostrarEntradas();
+}
+
+function mostrarEntradas() {
+  let entradas = [];
+  try { entradas = JSON.parse(localStorage.getItem('lideremos_diario') || '[]'); } catch(e) {}
+  const container = document.getElementById('lista-entradas');
+
+  if (entradas.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📖</div><p>Aún no tienes registros.<br>Empieza con una situación de esta semana.</p></div>`;
+    return;
+  }
+
+  const tagMap = { corporal: '<span class="tag tag-corporal">🫀 Corporal</span>', cognitivo: '<span class="tag tag-cognitivo">🧠 Cognitiva</span>', relacional: '<span class="tag tag-relacional">💬 Relacional</span>' };
+
+  container.innerHTML = entradas.map(e => `
+    <div class="entry-card">
+      <button class="entry-delete" onclick="eliminarEntrada(${e.id})">×</button>
+      <div class="entry-date">${e.fecha} ${e.tipo ? tagMap[e.tipo] : ''}</div>
+      <div class="entry-situation">${e.situacion}</div>
+      ${e.patron ? `<div class="entry-detail"><strong>Patrón:</strong> ${e.patron}</div>` : ''}
+      ${e.eleccion ? `<div class="entry-detail"><strong>Elección:</strong> ${e.eleccion}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ---- PROTOCOLO ----
+function guardarProtocolo() {
+  const campos = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11'];
+  const data = {};
+  campos.forEach(id => { data[id] = document.getElementById(id).value; });
+  try { localStorage.setItem('lideremos_protocolo', JSON.stringify(data)); } catch(e) {}
+  document.getElementById('protocolo-guardado').style.display = 'block';
+  showToast();
+}
+
+function cargarProtocolo() {
+  try {
+    const data = JSON.parse(localStorage.getItem('lideremos_protocolo') || '{}');
+    Object.entries(data).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    });
+    if (Object.keys(data).length > 0) document.getElementById('protocolo-guardado').style.display = 'block';
+  } catch(e) {}
+}
+
+// ---- LEALTADES ----
+function guardarLealtades() {
+  const campos = ['l-decision','l1','l2','l3','lr1','lr2','lr3','lr4'];
+  const data = {};
+  campos.forEach(id => { data[id] = document.getElementById(id).value; });
+  try { localStorage.setItem('lideremos_lealtades', JSON.stringify(data)); } catch(e) {}
+  document.getElementById('lealtades-guardadas').style.display = 'block';
+  showToast();
+}
+
+function cargarLealtades() {
+  try {
+    const data = JSON.parse(localStorage.getItem('lideremos_lealtades') || '{}');
+    Object.entries(data).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    });
+    if (Object.keys(data).length > 0) document.getElementById('lealtades-guardadas').style.display = 'block';
+  } catch(e) {}
+}
+
+// ---- TOAST ----
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ---- INIT ----
+window.onload = function() {
+  mostrarEntradas();
+  cargarProtocolo();
+  cargarLealtades();
+};
+</script>
+</body>
+</html>
